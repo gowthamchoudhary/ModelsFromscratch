@@ -54,6 +54,20 @@ display_image = cv2.normalize(
 ).astype(np.uint8)
 
 
+def main(frame):
+    gray = cv2.cvtColor(frame,cv2.COLOR_BGR2GRAY)
+    hog = HOG()
+    hog.convert_img_matrix(gray)
+    mag,ang = hog.calculate_gradients()
+    display_image = cv2.normalize(
+        mag, None, 0, 255, cv2.NORM_MINMAX
+    ).astype(np.uint8)
+    return mag,ang
+
+    
+
+
+
 
 vid = cv2.VideoCapture(0)
 if not vid.isOpened():
