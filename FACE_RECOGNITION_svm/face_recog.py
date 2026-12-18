@@ -6,8 +6,9 @@ from HOG_COMPUTER_VISION.Hog_from_scratch import main as hog_main
 import  os
 
 class FACE_RECOGNITION:
-    def __init__(self):
+    def __init__(self,name):
         self.face_samples = None
+        self.name = None
 
     def convert_img_gray(self,image):
         return cv2.cvtColor(image,cv2.COLOR_BGR2GRAY)
@@ -17,12 +18,12 @@ class FACE_RECOGNITION:
     def register_face_samples(self,image,name):
         
         image_matrix = self.convert_img_matrix(image)
+        extracted_features= self.extract_features(image)
         data = {
-            "
-
             "name":name,
-            "image_matrix":image_matrix
-    
+            "image_matrix":image_matrix,
+            "extract_features" :self.extract_features(image)
+              
             
         }
         with open("C:\From Scratch\ModelsFromscratch\FACE_RECOGNITION_svm\data.js","r") as file:
@@ -41,6 +42,9 @@ class FACE_RECOGNITION:
             return data
     def extract_features(self,frame):
         edges = hog_main(frame)
+        return edges
+
+
         return edges
     
 

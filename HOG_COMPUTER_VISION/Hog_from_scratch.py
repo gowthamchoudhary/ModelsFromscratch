@@ -4,13 +4,18 @@ import numpy as np
 
 
 class HOG:
-    def __init__(self,con=0.01):
+    def __init__(self,con=0.01,bins=9,angle_prefered=180):
         self.gray_matrix = None
         self.con = con
         self.Gx = None
         self.Gy = None
         self.magnitude = None
         self.angle = None
+        self.bins = None
+        self.bin_width = None
+        self.angle_prefered = None
+        self.histogram = []
+
     def convert_to_gray(self,image):
         return cv2.cvtColor(image,cv2.COLOR_BGR2GRAY)
     def convert_img_matrix(self,gray_image):
@@ -35,8 +40,22 @@ class HOG:
         self.Gy[[0, -1], :] = 0
         self.Gy[:, [0, -1]] = 0
         self.magnitude = np.sqrt(self.Gx**2 + self.Gy**2)
-        self.angle = np.degrees(np.arctan2(self.Gy, self.Gx)) % 180
+        self.angle = np.degrees(np.arctan2(self.Gy, self.Gx)) % self.angle_prefered
         return self.magnitude, self.angle
+    def histogram_of_gradients(self,bins):
+        self.bin_width = self.angle_prefered//bins
+        self.histogram = np.zeros(self.bin_width)
+        for i in range(self.angle.shape[0]):
+            for j in range(self.angle.shape[1]):
+                an = self.angle[i][j]
+                bin_no = an/self.bin_width
+                self.histogram[bin_no]+=1
+     
+
+
+                
+
+    
 
 img = cv2.imread(
     r"C:\From Scratch\ModelsFromscratch\HOG_COMPUTER_VISION\test-1.png"
