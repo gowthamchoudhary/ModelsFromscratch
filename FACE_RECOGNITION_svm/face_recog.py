@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 from SVM.svm_from_scratch_hardmargin_no_gradient import SVM_hard_margin
 import json
-from HOG_COMPUTER_VISION.Hog_from_scratch import main as hog_main
+import HOG_COMPUTER_VISION.Hog_from_scratch as hog
 import  os
 
 class FACE_RECOGNITION:
@@ -41,7 +41,7 @@ class FACE_RECOGNITION:
             data = json.load(f)
             return data
     def extract_features(self,frame):
-        edges = hog_main(frame)
+        edges = hog(frame)
         return edges
 
 
@@ -53,16 +53,18 @@ class FACE_RECOGNITION:
     #     data = self.convert_img_gray(frame)
 
     def scan_image(self,frame):
-        normalized_data = self.convert_img_gray(frame)
-        features = self.convert_img_matrix(normalized_data)
-        pred = self.load_model(features)
-        return pred
+        extracted_features = hog.hog_features_extraction(frame)
+        model = self.load_model(extracted_features)
+        
         
 
     def load_model(self,features):
+
         swm_model = SVM_hard_margin()        
         swm_model.fit(features)
         return swm_model.predict(features)
+    def train_model():
+        pass
 
 
 
@@ -99,20 +101,24 @@ def main():
     cap = cv2.VideoCapture()
     cap.set(cv2.CAP_PROP_FPS, 2)
     if option==1:
-        frame_count = 0
+        name = input("enter your name")
+        frame_count = 1
         while(True):
-            if frame_count == 100:
+            if frame_count == 101:
                 break
             frame,ret = cap.read()
             if not ret:
                 break
-            frame_filename = os.path.join("faces",f"frame_{frame_count}.jpg")
+            frame_filename = os.path.join("dataset",f"{name}_frame_{frame_count}.jpg")
             cv2.imwrite(frame_filename,frame)
             frame_count+=1
             if cv2.waitKey(1) & 0xFF == ord('q') or frame_count==100:
                 break
+
         cap.release()
         cv2.destroyAllWindows()
+        extracted_hog_features = hog.hog_features_extraction(name)
+        w,b = train_model()
     if option==2:
         while(True):
             frame,ret = cap.read()
