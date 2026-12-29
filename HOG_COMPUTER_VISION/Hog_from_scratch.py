@@ -17,9 +17,20 @@ class HOG:
                 self.hog_features = []
 
             def Image_processing(self, image):
+
                 updated_img = cv2.resize(image, (128, 128))
-                gray_img = cv2.cvtColor(updated_img, cv2.COLOR_BGR2GRAY)
-                self.gray_matrix = np.asarray(gray_img, dtype=np.float32)
+                if len(updated_img.shape) == 3:
+                    gray_img = cv2.cvtColor(
+                        updated_img,
+                        cv2.COLOR_BGR2GRAY
+                    )
+                else:
+                    gray_img = updated_img
+                self.gray_matrix = np.asarray(
+                    gray_img,
+                    dtype=np.float32
+                )
+
                 return self.calculate_gradients()
 
             def calculate_gradients(self):
@@ -100,40 +111,28 @@ def main():
 
             vid.release()
             cv2.destroyAllWindows()
-def hog_features_extraction(name=None,action="scan",cropped_frame=None):
+def hog_features_extraction(name=None,action="scan",cropped_frame=None,frame_count=100):
             hog = HOG()
             if action == "scan" and cropped_frame is not None:
                 features = hog.Image_processing(cropped_frame)[2]
-                return np.asanyarrayarray(features,dtype=np.float32)
-            x= []
-            y = []
-            
-            
-                
-            filepath = "C:\From Scratch\ModelsFromscratch\FACE_RECOGNITION_svm\datasets/"
-            filename = "extracted_hog_features"
-            path = os.path.join(filepath,filename)  
-            
-            for i in range(101):
-                imag = cv2.imread(f"C:\From Scratch\ModelsFromscratch\FACE_RECOGNITION_svm\datasets/{name}_frame_{i}.jpg")
-                features = hog.Image_processing(imag)[2]
-                x.append(features)
-                y.append(name)
-                X = np.array(x, dtype=np.float32)
-                y = np.array(y)
-            
-                
-            if  os.path.exists(path):
-                data = np.load(path)
-                x = np.concatenate(data["features"],x,axis=0)
-                y = np.concatenate(data["labels"],y,axis=0)
-                np.savez_compressed(path, features=data["features"], labels=data["labels"])
-            else:    
-                np.savez_compressed(path,features=x,labels=y)  
-            
+                return np.asarray(features,dtype=np.float32)
+            from FACE_RECOGNITION_svm.paths import DATASET_DIR, FEATURE_PATH
+            rows = []
+            path = FEATURE_PATH
+            for i in range(1, frame_count + 1):
+                filename = os.path.join(DATASET_DIR, f"{name}_frame_{i}.jpg")
+                imag = cv2.imread(filename)
+                if imag is None:
+                    raise OSError(f"Could not read face image: {filename}")
+                rows.append(hog.Image_processing(imag)[2])
 
-
-
+            features = np.asarray(rows, dtype=np.float32)
+            labels = np.full(len(rows), name)
+            if os.path.exists(path):
+                with np.load(path) as data:
+                    features = np.concatenate((data["features"], features))
+                    labels = np.concatenate((data["labels"], labels))
+            np.savez_compressed(path, features=features, labels=labels)
 
 
 if __name__ == "__main__":
