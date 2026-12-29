@@ -1,5 +1,6 @@
 import numpy as np
 from scipy.optimize import minimize
+import json
 
 
 class SVM_hard_margin:
