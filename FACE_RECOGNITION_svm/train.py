@@ -1,36 +1,52 @@
-
+import sys
 import os
 import numpy as np
-from  SVM.svm_from_scratch_hardmargin_no_gradient import SVM_hard_margin
+from FACE_RECOGNITION_svm.paths import FEATURE_PATH
+from SVM.svm_from_scratch_hardmargin_no_gradient import SVM_hard_margin
+
+
+def progress_bar(task, done=False):
+    bar = ("\u2588" if done else "\u2591") * 30
+    line = f"{task:<20} {bar} {100 if done else 0:3d}%"
+    if sys.stdout.isatty():
+        print("\r" + line, end="\n" if done else "", flush=True)
+    elif done:
+        print(line, flush=True)
+
+
+MODEL_PATH = os.path.join("trained_model", "model_config.npz")
+
 
 def main():
-    filePath = os.path.join(
-        "datasets",
-        "extracted_hog_features.npz"
-    )
-    if not os.path.exists(filePath):
-        raise FileExistsError("HOG features not found")
-    data = np.load(filePath)
-    x_train = data["features"]
-    y_train = data["labels"]
+    if not os.path.exists(FEATURE_PATH):
+        print("Register two people before scanning.")
+        return False
 
+    progress_bar("Loading dataset")
+    with np.load(FEATURE_PATH) as data:
+        x_train = data["features"]
+        names, indices = np.unique(data["labels"], return_inverse=True)
+
+    progress_bar("Loading dataset", done=True)
+    if len(names) < 2:
+        print("Samples saved. Register a second person under a different name to train.")
+        return False
+    if len(names) > 2:
+        print("This binary SVM requires exactly two distinct names.")
+        return False
+
+    y_train = 2 * indices - 1
     model = SVM_hard_margin()
-    model.fit(x_train,y_train)
-    model_dir = "trained_model"
-    model_dir = "trained_model"
-    os.makedirs(model_dir, exist_ok=True)
+    progress_bar("Training binary SVM")
+    model.fit(x_train, y_train)
+    progress_bar("Training binary SVM", done=True)
 
-    model_path = os.path.join(
-        model_dir,
-        "model_config.npz"
-    )
-    np.savez_compressed(model_path,weights=model.w.tolist(),bias=float(model.b),labels=np.unique(y_train))
-
-
-    print("model parameters SAVED!")
+    progress_bar("Saving model")
+    os.makedirs(os.path.dirname(MODEL_PATH), exist_ok=True)
+    np.savez_compressed(MODEL_PATH, weights=model.w, bias=model.b, labels=names)
+    progress_bar("Saving model", done=True)
     return True
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     main()
-
