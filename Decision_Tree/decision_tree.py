@@ -20,14 +20,14 @@ class Decision_Tree_Classifier:
         class_prob = np.asarray(class_prob)
         return 1-np.sum(class_prob**2)
     def weighted_gini(self,left_y,right_y):
+
         gini_prob_left = self.Gini(self.class_prob(left_y))
         gini_prob_right = self.Gini(self.class_prob(right_y))
         l  = len(left_y)+len(right_y)
         return ((len(left_y)/l)*gini_prob_left + (len(right_y)/l)*gini_prob_right)
     def cal_Threshold(self, x_feature):
         x_feature = np.asarray(x_feature)
-        x_feature = np.sort(x_feature)
-
+        x_feature = np.unique(np.sort(x_feature))
         mp = [
             (x_feature[j] + x_feature[j + 1]) / 2
             for j in range(len(x_feature) - 1)
@@ -49,7 +49,8 @@ class Decision_Tree_Classifier:
         for i in threshold_candidates:
             left = y[x_feature<i]
             right = y[x_feature>=i]
-       
+            if len(left) == 0 or len(right) == 0:
+                continue       
             w_g = self.weighted_gini(left,right)
             final_gini_scores.append(w_g)
         best_index = np.argmin(final_gini_scores)
