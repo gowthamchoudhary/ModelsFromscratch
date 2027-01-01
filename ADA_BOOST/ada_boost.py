@@ -1,6 +1,9 @@
 import numpy as np
-from Decision_Tree.decision_tree import Decision_Tree_Classifier as Tree
-
+# from Decision_Tree.decision_tree import Decision_Tree_Classifier as Tree
+from sklearn.tree import DecisionTreeClassifier as Tree
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import AdaBoostClassifier
 
 class ADA_BOOST:
 
@@ -41,7 +44,7 @@ class ADA_BOOST:
         for i in range(self.n_estimator):
             self.current_index = i
             tree = Tree(max_depth=1)
-            tree.fit(X_train,Y_train,self.weights)
+            tree.fit(X_train,Y_train,sample_weight=self.weights)
             pred = tree.predict(X_train)
             err = self.Cal_weighted_error(pred)
             if err>=0.5 :
@@ -68,7 +71,20 @@ class ADA_BOOST:
         final_pred = np.where(sign==-1,0,1)
         return final_pred
         
-
-            
-
-
+data = load_breast_cancer()
+X,y =data.data,data.target
+X_train,X_test,y_train,y_test = train_test_split(X,y,test_size=0.2,random_state=42)
+mera_model = ADA_BOOST(n_estimator=50)
+mera_model.fit(X_train,y_train)
+mera_pred = mera_model.prediction(X_test)
+print("\n-------Mera MODEL-------\n")
+print("Estimators Trained:\n",len(mera_model.estimators))
+print("first 5 alphas:\n",np.round(mera_model.alpha[:5],4))
+print("weights sum check:\n",np.sum(mera_model.weights))
+print("Accuracy:\n",np.mean(mera_pred==y_test))
+sk_model = AdaBoostClassifier(estimator=Tree(max_depth=1),n_estimators=50,random_state=42)
+sk_model.fit(X_train,y_train)
+sk_preds = sk_model.predict(X_test)
+print("\n--------Sklearn AdaBoost--------\n:")
+print("  Accuracy:          ", np.mean(sk_preds == y_test))
+print("  Agreement (%):     ", np.mean(mera_pred == sk_preds) * 100)
